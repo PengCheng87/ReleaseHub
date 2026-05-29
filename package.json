@@ -1,0 +1,19 @@
+{
+  "name": "release-hub",
+  "version": "0.1.0",
+  "description": "软件发布更新管理平台 - Release Update Management Platform",
+  "private": true,
+  "scripts": {
+    "dev": "node src/index.js",
+    "feishu:auth": "lark-cli auth login",
+    "feishu:notify": "node scripts/feishu-notify.js",
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@larksuiteoapi/node-sdk": "^1.66.0",
+    "dotenv": "^17.4.2"
+  },
+  "devDependencies": {
+    "@larksuite/cli": "^1.0.43"
+  }
+}

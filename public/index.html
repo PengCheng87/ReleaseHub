@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReleaseHub 产品软件全生命周期管理平台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f0f2f5;color:#1a1a1a;min-height:100vh}
+/* Login */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#1a1a2e,#16213e)}
+.login-card{background:#fff;border-radius:16px;padding:48px 40px;width:400px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center}
+.login-card h1{font-size:28px;margin-bottom:4px;color:#1a1a2e}
+.login-card .sub{color:#666;font-size:14px;margin-bottom:32px}
+.login-btn{display:inline-flex;align-items:center;gap:10px;padding:14px 36px;background:#3370ff;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer}
+.login-btn:hover{background:#1a5ae6}
+/* Layout */
+#app{display:none;height:100vh}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:220px;background:#1a1a2e;color:#fff;overflow-y:auto;z-index:100}
+.sidebar h2{padding:20px 16px 12px;font-size:16px;letter-spacing:1px}
+.sidebar .section{padding:4px 0;border-top:1px solid rgba(255,255,255,.08)}
+.sidebar .section-title{padding:8px 16px 4px;font-size:11px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:1px}
+.sidebar a{display:block;padding:10px 16px 10px 20px;color:rgba(255,255,255,.7);text-decoration:none;font-size:13px;cursor:pointer;transition:all .15s;border-left:3px solid transparent}
+.sidebar a:hover{background:rgba(255,255,255,.08);color:#fff}
+.sidebar a.active{background:rgba(51,112,255,.2);color:#fff;border-left-color:#3370ff}
+.main{margin-left:220px;display:flex;flex-direction:column;height:100vh}
+.topbar{background:#fff;border-bottom:1px solid #e8e8e8;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar .breadcrumb{font-size:15px;font-weight:600}
+.topbar .user{display:flex;align-items:center;gap:10px;font-size:13px}
+.topbar .user img{width:30px;height:30px;border-radius:50%}
+.content{flex:1;overflow-y:auto;padding:24px}
+/* Cards */
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:16px}
+.card-header{padding:16px 20px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center}
+.card-header h3{font-size:15px}
+.card-body{padding:16px 20px;overflow-x:auto}
+/* Table */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #f0f0f0;white-space:nowrap}
+th{background:#fafafa;color:#666;font-weight:600;font-size:12px}
+tr:hover td{background:#f8faff}
+.empty{padding:48px;text-align:center;color:#999}
+/* Search bar */
+.toolbar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.toolbar input,.toolbar select{padding:7px 12px;border:1px solid #ddd;border-radius:6px;font-size:13px}
+.toolbar input{flex:1;min-width:200px}
+/* Badge */
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.badge-green{background:#e8f5e9;color:#2e7d32}
+.badge-blue{background:#e3f2fd;color:#1565c0}
+.badge-orange{background:#fff3e0;color:#e65100}
+.badge-red{background:#ffebee;color:#c62828}
+.badge-gray{background:#f5f5f5;color:#666}
+.badge-purple{background:#f3e5f5;color:#7b1fa2}
+/* Buttons */
+.btn{padding:7px 14px;border-radius:6px;border:1px solid #ddd;cursor:pointer;font-size:13px;background:#fff;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:#3370ff;color:#fff;border-color:#3370ff}
+.btn-primary:hover{background:#1a5ae6}
+.btn-sm{padding:4px 10px;font-size:12px}
+.btn-danger{color:#c62828;border-color:#ffcdd2}
+.btn-danger:hover{background:#ffebee}
+.btn-success{color:#2e7d32;border-color:#c8e6c9}
+.btn-success:hover{background:#e8f5e9}
+/* Modal */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;align-items:center;justify-content:center}
+.modal.show{display:flex}
+.modal-box{background:#fff;border-radius:12px;width:640px;max-width:94vw;max-height:85vh;overflow-y:auto;padding:28px}
+.modal-box h3{font-size:17px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #eee}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{margin-bottom:12px}
+.form-group.full{grid-column:1/-1}
+.form-group label{display:block;font-size:12px;color:#666;margin-bottom:3px;font-weight:500}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px;font-family:inherit}
+.form-group textarea{min-height:50px;resize:vertical}
+.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid #eee}
+/* Toast */
+.toast{position:fixed;top:16px;right:16px;padding:10px 18px;border-radius:8px;color:#fff;font-size:13px;z-index:300;animation:slideIn .25s}
+.toast.success{background:#2e7d32}
+.toast.error{background:#c62828}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+/* Loading */
+.loading{text-align:center;padding:40px;color:#999}
+.spinner{width:28px;height:28px;border:3px solid #e0e0e0;border-top-color:#3370ff;border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Grid stats */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat-card{background:#fff;border-radius:10px;padding:16px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.stat-card .num{font-size:28px;font-weight:700;color:#3370ff}
+.stat-card .label{font-size:12px;color:#666;margin-top:4px}
+/* Tabs */
+.tabs{display:flex;gap:0;border-bottom:1px solid #e0e0e0;margin-bottom:16px}
+.tab{padding:8px 20px;cursor:pointer;font-size:13px;border-bottom:2px solid transparent;color:#666}
+.tab:hover{color:#3370ff}
+.tab.active{color:#3370ff;border-bottom-color:#3370ff;font-weight:600}
+.tab-content{display:none}
+.tab-content.active{display:block}
+@media(max-width:768px){.sidebar{width:56px}.sidebar h2,.sidebar .section-title,.sidebar a span{display:none}.sidebar a{padding:14px;text-align:center}.main{margin-left:56px}.form-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <h1>🚀 ReleaseHub</h1>
+    <p class="sub">产品软件全生命周期管理平台</p>
+    <button class="login-btn" onclick="loginFeishu()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+      使用飞书登录
+    </button>
+    <div style="margin-top:16px;font-size:12px;color:#999">新用户首次登录后由管理员分配权限</div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="sidebar">
+    <h2>🚀 ReleaseHub</h2>
+    <div class="section">
+      <div class="section-title">软件管理</div>
+      <a class="active" onclick="showPage('inventory')"><span>📦 软件清单</span></a>
+      <a onclick="showPage('releases')"><span>📋 版本发布</span></a>
+    </div>
+    <div class="section">
+      <div class="section-title">设备管理</div>
+      <a onclick="showPage('devices')"><span>🖥️ 设备列表</span></a>
+      <a onclick="showPage('serials')"><span>🔢 序列号管理</span></a>
+    </div>
+    <div class="section">
+      <div class="section-title">基础数据</div>
+      <a onclick="showPage('products')"><span>📋 产品管理</span></a>
+      <a onclick="showPage('hardware')"><span>🔧 硬件版本</span></a>
+      <a onclick="showPage('defects')"><span>🐛 缺陷管理</span></a>
+      <a onclick="showPage('templates')"><span>📄 发布模板</span></a>
+    </div>
+    <div class="section">
+      <div class="section-title">系统管理</div>
+      <a onclick="showPage('users')"><span>👥 用户管理</span></a>
+      <a onclick="showPage('roles')"><span>🔐 角色权限</span></a>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="breadcrumb" id="pageTitle">📦 软件清单</div>
+      <div class="user">
+        <img id="avatar" src="" alt="">
+        <span id="userName"></span>
+        <span id="userRole" style="font-size:12px;color:#999;background:#f0f0f0;padding:2px 8px;border-radius:4px"></span>
+        <button class="btn btn-sm" onclick="logout()">退出</button>
+      </div>
+    </div>
+    <div class="content" id="pageContent"></div>
+  </div>
+</div>
+
+<div class="modal" id="modal"><div class="modal-box" id="modalBody"></div></div>
+<div id="toastContainer"></div>
+
+<script>
+// ============ State ============
+const API = '/api';
+let token = localStorage.getItem('token') || '';
+let user = null;
+
+const ROLE_NAMES = {
+  ROLE_ADMIN:'系统管理员',ROLE_SERIAL_ADMIN:'序列号管理员',ROLE_SYSTEM_ENGINEER:'系统工程师',
+  ROLE_TEST_ENGINEER:'软件测试工程师',ROLE_PROCESS:'工艺人员',ROLE_FIELD_SERVICE:'用服人员',ROLE_FIELD_LEAD:'用服负责人'
+};
+const PAGE_TITLES = {inventory:'📦 软件清单',releases:'📋 版本发布',devices:'🖥️ 设备列表',serials:'🔢 序列号管理',products:'📋 产品管理',hardware:'🔧 硬件版本',defects:'🐛 缺陷管理',templates:'📄 发布模板',users:'👥 用户管理',roles:'🔐 角色权限'};
+
+// ============ HTTP ============
+async function api(method, path, body) {
+  const h = {'Content-Type':'application/json'};
+  if(token) h['Authorization']='Bearer '+token;
+  const r = await fetch(API+path,{method,headers:h,body:body?JSON.stringify(body):undefined});
+  return r.json();
+}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])}
+function badge(s,m){const c=m||(s==='已发布'||s==='published'||s==='启用'?'green':s==='审批中'||s==='待录入'?'orange':s==='已撤销'||s==='rejected'||s==='禁用'?'red':'blue');return`<span class="badge badge-${c}">${esc(s)}</span>`}
+function toast(msg,t){const e=document.createElement('div');e.className='toast '+(t||'success');e.textContent=msg;document.getElementById('toastContainer').appendChild(e);setTimeout(()=>e.remove(),2500)}
+function openModal(h){document.getElementById('modalBody').innerHTML=h;document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+document.getElementById('modal').onclick=e=>{if(e.target===e.currentTarget)closeModal()};
+
+// ============ Auth ============
+async function loginFeishu(){
+  const r=await api('GET','/auth/login');
+  if(r.ok&&r.data?.url) window.location.href=r.data.url;
+  else toast('获取登录地址失败','error');
+}
+async function logout(){
+  await api('POST','/auth/logout');token='';user=null;
+  localStorage.removeItem('token');
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('app').style.display='none';
+}
+async function initApp(){
+  if(!token) return;
+  const r=await api('GET','/auth/me');
+  if(r.ok&&r.data?.user){
+    user=r.data.user;
+    document.getElementById('userName').textContent=user.name||user.openId;
+    document.getElementById('userRole').textContent=ROLE_NAMES[user.role]||user.role||'未知';
+    document.getElementById('avatar').src=user.avatar||'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23999"><circle cx="12" cy="8" r="4"/><path d="M12 14c-5.33 0-8 2.67-8 4v2h16v-2c0-1.33-2.67-4-8-4z"/></svg>';
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='flex';
+    const p=new URLSearchParams(window.location.search).get('page')||'inventory';
+    showPage(p);
+  }else{
+    const code=new URLSearchParams(window.location.search).get('code');
+    if(code){
+      const cb=await api('GET','/auth/callback?code='+code);
+      if(cb.ok){token=cb.data.token;localStorage.setItem('token',token);window.history.replaceState({},'','/');return initApp()}
+    }
+    token='';localStorage.removeItem('token');
+  }
+}
+
+// ============ Navigation ============
+let currentPage='';
+function showPage(name){
+  currentPage=name;
+  document.getElementById('pageTitle').textContent=PAGE_TITLES[name]||name;
+  document.querySelectorAll('.sidebar a').forEach(a=>a.classList.remove('active'));
+  document.querySelector(`.sidebar a[onclick*="'${name}'"]`)?.classList.add('active');
+  const pages={inventory:renderInventory,releases:renderReleases,devices:renderDevices,serials:renderSerials,products:renderProducts,hardware:renderHardware,defects:renderDefects,templates:renderTemplates,users:renderUsers,roles:renderRoles};
+  (pages[name]||renderInventory)();
+}
+
+// ============ Software Inventory ============
+async function renderInventory(){
+  setContent(`<div class="toolbar"><input id="invSearch" placeholder="搜索名称、版本号..." oninput="loadInventory()"><select id="invChannel" onchange="loadInventory()"><option value="">全部渠道</option><option>stable</option><option>beta</option><option>alpha</option></select><button class="btn btn-primary btn-sm" onclick="showNewRelease()">+ 新建发布</button></div><div id="invTable"><div class="loading"><div class="spinner"></div>加载中...</div></div>`);
+  await loadInventory();
+}
+async function loadInventory(){
+  const kw=document.getElementById('invSearch')?.value;
+  const ch=document.getElementById('invChannel')?.value;
+  let url='/releases';
+  if(kw) url+='?keyword='+encodeURIComponent(kw);
+  const r=await api('GET',url);
+  if(!r.ok) return setTable('invTable',`<div class="empty">${r.error?.message||r.error||'加载失败'}</div>`);
+  const list=r.data?.records||[];
+  if(!list.length) return setTable('invTable','<div class="empty">暂无版本发布记录</div>');
+  setTable('invTable',`<table><tr><th>软件名称</th><th>版本号</th><th>渠道</th><th>平台</th><th>审批状态</th><th>发布人</th><th>发布时间</th><th>操作</th></tr>
+    ${list.map(r=>`<tr><td><strong>${esc(r.name)}</strong></td><td>${esc(r.version)}</td><td>${badge(r.channel,'blue')}</td><td>${esc(r.platform)}</td><td>${badge(r.approvalStatus||'draft')}</td><td>${esc(r.publisher)}</td><td>${esc(r.createdAt||'')}</td><td><button class="btn btn-sm" onclick="viewRelease('${r.id}')">详情</button></td></tr>`).join('')}</table>`);
+}
+
+// ============ New Release Form (Full PRD fields) ============
+function showNewRelease(){
+  openModal(`<h3>📋 新建版本发布</h3>
+    <div class="form-row">
+      <div class="form-group"><label>软件型号及名称 *</label><input id="rel-name"></div>
+      <div class="form-group"><label>发布版本 *</label><input id="rel-version" placeholder="v1.0.0"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>适用范围 *</label><input id="rel-scope" placeholder="适用产品和场景说明"></div>
+      <div class="form-group"><label>变更单号 *</label><input id="rel-changeOrder" placeholder="CR-xxx"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>发布渠道</label><select id="rel-channel"><option>stable</option><option>beta</option><option>alpha</option></select></div>
+      <div class="form-group"><label>平台</label><input id="rel-platform" placeholder="Windows/macOS/Linux"></div>
+    </div>
+    <div class="form-group full"><label>变更内容 *</label><textarea id="rel-notes" rows="3" placeholder="已解决缺陷、新增功能、优化项..."></textarea></div>
+    <div class="form-row">
+      <div class="form-group"><label>SVN 链接 *</label><input id="rel-svnLink" placeholder="https://svn.example.com/repo"></div>
+      <div class="form-group"><label>下载链接</label><input id="rel-downloadUrl" placeholder="可选"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>开发人员 *</label><input id="rel-developers" placeholder="飞书用户ID，逗号分隔"></div>
+      <div class="form-group"><label>测试人员 *</label><input id="rel-testers" placeholder="飞书用户ID，逗号分隔"></div>
+    </div>
+    <div class="form-group full"><label>注意点</label><textarea id="rel-attention" rows="2" placeholder="配套升级要求、兼容性说明..."></textarea></div>
+    <div class="form-group full"><label>该版本测试项 *</label><textarea id="rel-testItems" rows="2" placeholder="已测和未测项清单..."></textarea></div>
+    <div class="form-group full"><label>发布人</label><input id="rel-publisher" value="${esc(user?.name||'')}"></div>
+    <div class="form-actions"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="createRelease()">提交发布</button></div>`);
+}
+async function createRelease(){
+  const body={name:g('rel-name'),version:g('rel-version'),scope:g('rel-scope'),changeOrder:g('rel-changeOrder'),channel:g('rel-channel'),platform:g('rel-platform'),notes:g('rel-notes'),svnLink:g('rel-svnLink'),downloadUrl:g('rel-downloadUrl'),developers:g('rel-developers'),testers:g('rel-testers'),notesAttention:g('rel-attention'),testItems:g('rel-testItems'),publisher:g('rel-publisher')||user?.name};
+  if(!body.name||!body.version||!body.scope||!body.changeOrder||!body.notes) return toast('请填写所有必填字段','error');
+  const r=await api('POST','/releases',body);
+  if(r.ok){toast('发布成功');closeModal();loadInventory()}else toast(r.error?.message||'发布失败','error');
+}
+function g(id){return document.getElementById(id)?.value||''}
+
+async function viewRelease(id){
+  const r=await api('GET','/releases/'+id);
+  if(!r.ok) return toast('加载失败','error');
+  const d=r.data;
+  openModal(`<h3>📄 ${esc(d.name)} ${esc(d.version)}</h3>
+    <div style="font-size:13px;line-height:1.8">
+    <table><tr><td style="width:120px;color:#666">审批状态</td><td>${badge(d.approvalStatus||'draft')}</td></tr>
+    <tr><td style="color:#666">适用范围</td><td>${esc(d.scope)}</td></tr>
+    <tr><td style="color:#666">变更单号</td><td>${esc(d.changeOrder)}</td></tr>
+    <tr><td style="color:#666">SVN 链接</td><td>${d.svnLink?esc(d.svnLink):'-'}</td></tr>
+    <tr><td style="color:#666">渠道/平台</td><td>${badge(d.channel,'blue')} ${esc(d.platform)}</td></tr>
+    <tr><td style="color:#666">发布人</td><td>${esc(d.publisher)}</td></tr>
+    <tr><td style="color:#666">变更内容</td><td style="white-space:pre-wrap">${esc(d.notes)}</td></tr>
+    ${d.notesAttention?`<tr><td style="color:#666">注意点</td><td style="white-space:pre-wrap">${esc(d.notesAttention)}</td></tr>`:''}
+    ${d.testItems?`<tr><td style="color:#666">测试项</td><td style="white-space:pre-wrap">${esc(d.testItems)}</td></tr>`:''}
+    ${d.downloadUrl?`<tr><td style="color:#666">下载</td><td><a href="${esc(d.downloadUrl)}" target="_blank">${esc(d.downloadUrl)}</a></td></tr>`:''}
+    </table>
+    <div style="margin-top:12px;display:flex;gap:6px">
+    ${d.approvalStatus==='draft'?`<button class="btn btn-primary btn-sm" onclick="submitApproval('${d.id}')">提交审批</button>`:''}
+    ${d.approvalStatus==='审批中'?`<button class="btn btn-success btn-sm" onclick="approveRelease('${d.id}')">审批通过</button><button class="btn btn-danger btn-sm" onclick="rejectRelease('${d.id}')">驳回</button>`:''}
+    </div></div>`);
+}
+async function submitApproval(id){const r=await api('PUT','/releases/'+id+'/submit');if(r.ok){toast('已提交审批');closeModal();loadInventory()}else toast(r.error?.message,'error')}
+async function approveRelease(id){const r=await api('PUT','/releases/'+id+'/approve');if(r.ok){toast('审批通过');closeModal();loadInventory()}else toast(r.error?.message,'error')}
+async function rejectRelease(id){const r=await api('PUT','/releases/'+id+'/reject');if(r.ok){toast('已驳回');closeModal();loadInventory()}else toast(r.error?.message,'error')}
+
+// ============ Releases page ============
+async function renderReleases(){showPage('inventory')}
+
+// ============ Products ============
+async function renderProducts(){
+  setContent(`<div class="toolbar"><button class="btn btn-primary btn-sm" onclick="showNewProduct()">+ 新建产品</button></div><div id="prodTable"><div class="loading"><div class="spinner"></div>加载中...</div></div>`);
+  const r=await api('GET','/products');
+  if(!r.ok) return setTable('prodTable','<div class="empty">加载失败</div>');
+  const list=r.data?.records||[];
+  if(!list.length) return setTable('prodTable','<div class="empty">暂无产品</div>');
+  setTable('prodTable',`<table><tr><th>产品名称</th><th>编码</th><th>分类</th><th>负责人</th><th>状态</th><th>操作</th></tr>
+    ${list.map(p=>`<tr><td><strong>${esc(p.name)}</strong></td><td>${esc(p.code)}</td><td>${esc(p.category)}</td><td>${esc(p.owner)}</td><td>${badge(p.status||'启用')}</td><td><button class="btn btn-sm btn-danger" onclick="delProduct('${p.id}')">删除</button></td></tr>`).join('')}</table>`);
+}
+function showNewProduct(){
+  openModal(`<h3>新建产品</h3><div class="form-row">
+    <div class="form-group"><label>产品名称 *</label><input id="fp-name"></div>
+    <div class="form-group"><label>产品编码 *</label><input id="fp-code"></div></div>
+    <div class="form-group"><label>产品线分类</label><select id="fp-cat"><option>控制软件</option><option>交互软件</option><option>驱动器软件</option><option>三维图像处理板软件</option></select></div>
+    <div class="form-group full"><label>描述</label><textarea id="fp-desc"></textarea></div>
+    <div class="form-actions"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="createProduct()">创建</button></div>`);
+}
+async function createProduct(){
+  const r=await api('POST','/products',{name:g('fp-name'),code:g('fp-code'),category:g('fp-cat'),description:g('fp-desc')});
+  if(r.ok){toast('创建成功');closeModal();renderProducts()}else toast(r.error?.message,'error');
+}
+async function delProduct(id){if(!confirm('确认删除？'))return;const r=await api('DELETE','/products/'+id);if(r.ok){toast('已删除');renderProducts()}}
+
+// ============ Devices ============
+async function renderDevices(){
+  setContent(`<div class="toolbar"><input id="devSearch" placeholder="搜索设备编号、客户..." oninput="loadDevices()"><button class="btn btn-primary btn-sm" onclick="showNewDevice()">+ 添加设备</button></div><div id="devTable"><div class="loading"><div class="spinner"></div>加载中...</div></div>`);
+  await loadDevices();
+}
+async function loadDevices(){
+  const kw=document.getElementById('devSearch')?.value;
+  const r=await api('GET','/devices'+(kw?'?keyword='+encodeURIComponent(kw):''));
+  if(!r.ok) return setTable('devTable','<div class="empty">加载失败</div>');
+  const list=r.data?.records||[];
+  if(!list.length) return setTable('devTable','<div class="empty">暂无设备</div>');
+  setTable('devTable',`<table><tr><th>设备编号</th><th>类型</th><th>部署位置</th><th>客户</th><th>省份</th><th>维护人</th><th>操作</th></tr>
+    ${list.map(d=>`<tr><td><strong>${esc(d.serial)}</strong></td><td>${esc(d.type)}</td><td>${badge(d.location||'内部',d.location==='外部'?'orange':'blue')}</td><td>${esc(d.customer)}</td><td>${esc(d.province)}</td><td>${esc(d.maintainer)}</td><td><button class="btn btn-sm btn-danger" onclick="delDevice('${d.id}')">删除</button></td></tr>`).join('')}</table>`);
+}
+function showNewDevice(){
+  openModal(`<h3>添加设备</h3><div class="form-row">
+    <div class="form-group"><label>设备编号 *</label><input id="fd-serial"></div>
+    <div class="form-group"><label>设备类型</label><input id="fd-type"></div></div>
+    <div class="form-row">
+    <div class="form-group"><label>部署位置</label><select id="fd-loc"><option>内部</option><option>外部</option></select></div>
+    <div class="form-group"><label>维护人</label><input id="fd-maint"></div></div>
+    <div class="form-row">
+    <div class="form-group"><label>客户信息</label><input id="fd-cust"></div>
+    <div class="form-group"><label>省份</label><input id="fd-prov"></div></div>
+    <div class="form-group full"><label>详细地址</label><input id="fd-addr"></div>
+    <div class="form-actions"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="createDevice()">添加</button></div>`);
+}
+async function createDevice(){
+  const r=await api('POST','/devices',{serial:g('fd-serial'),type:g('fd-type'),location:g('fd-loc'),maintainer:g('fd-maint'),customer:g('fd-cust'),province:g('fd-prov'),city:'',address:g('fd-addr')});
+  if(r.ok){toast('添加成功');closeModal();loadDevices()}else toast(r.error?.message,'error');
+}
+async function delDevice(id){if(!confirm('确认删除？'))return;const r=await api('DELETE','/devices/'+id);if(r.ok){toast('已删除');loadDevices()}}
+
+// ============ Serials ============
+async function renderSerials(){
+  setContent(`<div class="tabs"><div class="tab active" onclick="switchSerialsTab(this,'list')">序列号列表</div><div class="tab" onclick="switchSerialsTab(this,'apply')">申请新序列号</div></div>
+  <div id="serialsList" class="tab-content active"><div class="loading"><div class="spinner"></div>加载中...</div></div>
+  <div id="serialsApply" class="tab-content"></div>`);
+  loadSerials();
+}
+function switchSerialsTab(el,tab){
+  document.querySelectorAll('#serialsList,#serialsApply').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tabs .tab').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+  if(tab==='list'){document.getElementById('serialsList').classList.add('active');loadSerials()}
+  else {document.getElementById('serialsApply').classList.add('active');
+    document.getElementById('serialsApply').innerHTML=`<div class="card"><div class="card-body">
+      <div class="form-group"><label>客户名称 *</label><input id="sa-customer" style="width:100%"></div>
+      <div class="form-row"><div class="form-group"><label>省份</label><input id="sa-province"></div><div class="form-group"><label>城市</label><input id="sa-city"></div></div>
+      <div class="form-group"><label>详细地址</label><input id="sa-address"></div>
+      <div class="form-group"><label>申请原因</label><textarea id="sa-reason" rows="2"></textarea></div>
+      <button class="btn btn-primary" onclick="applySerial()">提交申请</button>
+    </div></div>`}
+}
+async function loadSerials(){
+  const r=await api('GET','/serials');
+  if(!r.ok) return setTable('serialsList','<div class="empty">加载失败</div>');
+  const list=r.data||[];
+  if(!list.length) return setTable('serialsList','<div class="empty">暂无序列号记录</div>');
+  setTable('serialsList',`<table><tr><th>申请ID</th><th>序列号</th><th>客户</th><th>申请人</th><th>状态</th><th>时间</th><th>操作</th></tr>
+    ${list.map(s=>`<tr><td>${esc(s.id)}</td><td><strong>${esc(s.serial||'待生成')}</strong></td><td>${esc(s.customer)}</td><td>${esc(s.applicant)}</td><td>${badge(s.status)}</td><td>${esc(s.createdAt?.slice(0,10))}</td>
+    <td>${s.status==='待录入'?`<button class="btn btn-sm btn-success" onclick="enterSerial('${s.id}')">录入</button>`:''}
+    ${s.serial?`<button class="btn btn-sm btn-danger" onclick="requestDeleteSerial('${s.id}')">申请删除</button>`:''}</td></tr>`).join('')}</table>`);
+}
+async function applySerial(){
+  const r=await api('POST','/serials/apply',{customer:g('sa-customer'),province:g('sa-province'),city:g('sa-city'),address:g('sa-address'),reason:g('sa-reason')});
+  if(r.ok){toast('申请已提交');switchSerialsTab(document.querySelector('.tabs .tab:first-child'),'list')}else toast(r.error?.message,'error');
+}
+async function enterSerial(id){const r=await api('POST','/serials/'+id+'/enter');if(r.ok){toast('序列号已生成');loadSerials()}else toast(r.error?.message,'error')}
+async function requestDeleteSerial(id){const r=await api('POST','/serials/'+id+'/request-delete',{reason:'用户申请'});if(r.ok){toast('删除申请已提交');loadSerials()}else toast(r.error?.message,'error')}
+
+// ============ Hardware ============
+async function renderHardware(){
+  setContent(`<div class="toolbar"><button class="btn btn-primary btn-sm" onclick="showNewHardware()">+ 新建硬件版本</button></div><div id="hwTable"><div class="loading"><div class="spinner"></div>加载中...</div></div>`);
+  const r=await api('GET','/hardware');
+  if(!r.ok) return setTable('hwTable','<div class="empty">加载失败</div>');
+  const list=r.data?.records||[];
+  if(!list.length) return setTable('hwTable','<div class="empty">暂无硬件版本</div>');
+  setTable('hwTable',`<table><tr><th>硬件版本号</th><th>硬件名称</th><th>主要特征</th><th>状态</th><th>操作</th></tr>
+    ${list.map(h=>`<tr><td><strong>${esc(h.version)}</strong></td><td>${esc(h.name)}</td><td>${esc(h.features)}</td><td>${badge(h.status)}</td><td><button class="btn btn-sm btn-danger" onclick="delHardware('${h.id}')">删除</button></td></tr>`).join('')}</table>`);
+}
+function showNewHardware(){
+  openModal(`<h3>新建硬件版本</h3><div class="form-row">
+    <div class="form-group"><label>硬件版本号 *</label><input id="fh-version"></div>
+    <div class="form-group"><label>硬件名称 *</label><input id="fh-name"></div></div>
+    <div class="form-group full"><label>主要特征</label><textarea id="fh-features"></textarea></div>
+    <div class="form-actions"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="createHardware()">创建</button></div>`);
+}
+async function createHardware(){
+  const r=await api('POST','/hardware',{version:g('fh-version'),name:g('fh-name'),features:g('fh-features')});
+  if(r.ok){toast('创建成功');closeModal();renderHardware()}else toast(r.error?.message,'error');
+}
+async function delHardware(id){if(!confirm('确认删除？'))return;const r=await api('DELETE','/hardware/'+id);if(r.ok){toast('已删除');renderHardware()}}
+
+// ============ Defects ============
+async function renderDefects(){
+  setContent(`<div class="toolbar"><input id="defSearch" placeholder="搜索缺陷ID、标题..." oninput="loadDefects()"><button class="btn btn-primary btn-sm" onclick="showNewDefect()">+ 新建缺陷</button></div><div id="defTable"><div class="loading"><div class="spinner"></div>加载中...</div></div>`);
+  await loadDefects();
+}
+async function loadDefects(){
+  const kw=document.getElementById('defSearch')?.value;
+  const r=await api('GET','/defects'+(kw?'?keyword='+encodeURIComponent(kw):''));
+  if(!r.ok) return setTable('defTable','<div class="empty">加载失败</div>');
+  const list=r.data?.records||[];
+  if(!list.length) return setTable('defTable','<div class="empty">暂无缺陷记录</div>');
+  setTable('defTable',`<table><tr><th>缺陷ID</th><th>标题</th><th>严重等级</th><th>状态</th><th>操作</th></tr>
+    ${list.map(d=>`<tr><td>${esc(d.externalId)}</td><td>${esc(d.title)}</td><td>${badge(d.severity,d.severity==='严重'?'red':d.severity==='一般'?'orange':'blue')}</td><td>${badge(d.status)}</td><td><button class="btn btn-sm btn-danger" onclick="delDefect('${d.id}')">删除</button></td></tr>`).join('')}</table>`);
+}
+function showNewDefect(){
+  openModal(`<h3>新建缺陷</h3><div class="form-row">
+    <div class="form-group"><label>外部缺陷ID *</label><input id="fd-eid"></div>
+    <div class="form-group"><label>标题 *</label><input id="fd-title"></div></div>
+    <div class="form-row">
+    <div class="form-group"><label>严重等级</label><select id="fd-sev"><option>一般</option><option>严重</option><option>轻微</option></select></div>
+    <div class="form-group"><label>关联版本</label><input id="fd-ver"></div></div>
+    <div class="form-actions"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="createDefect()">创建</button></div>`);
+}
+async function createDefect(){
+  const r=await api('POST','/defects',{externalId:g('fd-eid'),title:g('fd-title'),severity:g('fd-sev'),relatedVersion:g('fd-ver')});
+  if(r.ok){toast('创建成功');closeModal();loadDefects()}else toast(r.error?.message,'error');
+}
+async function delDefect(id){if(!confirm('确认删除？'))return;const r=await api('DELETE','/defects/'+id);if(r.ok){toast('已删除');loadDefects()}}
+
+// ============ Templates ============
+async function renderTemplates(){
+  setContent(`<div class="toolbar"><button class="btn btn-primary btn-sm" onclick="showNewTemplate()">+ 新建模板</button></div><div id="tplTable"><div class="loading"><div class="spinner"></div>加载中...</div></div>`);
+  const r=await api('GET','/templates');
+  if(!r.ok) return setTable('tplTable','<div class="empty">加载失败</div>');
+  const list=r.data||[];
+  if(!list.length) return setTable('tplTable','<div class="empty">暂无模板</div>');
+  setTable('tplTable',`<table><tr><th>模板名称</th><th>说明</th><th>变量</th><th>创建者</th><th>操作</th></tr>
+    ${list.map(t=>`<tr><td><strong>${esc(t.name)}</strong></td><td>${esc(t.description)}</td><td>${esc(t.variables)}</td><td>${esc(t.createdBy)}</td><td><button class="btn btn-sm btn-danger" onclick="delTemplate('${t.id}')">删除</button></td></tr>`).join('')}</table>`);
+}
+function showNewTemplate(){
+  openModal(`<h3>新建模板</h3><div class="form-group"><label>模板名称 *</label><input id="ft-name"></div>
+    <div class="form-group"><label>说明</label><input id="ft-desc"></div>
+    <div class="form-group"><label>模板内容（支持 {{变量}}）</label><textarea id="ft-content" rows="4" placeholder="🚀 {{app}} {{version}} 发布&#10;📋 {{notes}}"></textarea></div>
+    <div class="form-group"><label>变量列表（逗号分隔）</label><input id="ft-vars" placeholder="app,version,notes,channel"></div>
+    <div class="form-actions"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="createTemplate()">创建</button></div>`);
+}
+async function createTemplate(){
+  const r=await api('POST','/templates',{name:g('ft-name'),description:g('ft-desc'),content:g('ft-content'),variables:g('ft-vars')});
+  if(r.ok){toast('创建成功');closeModal();renderTemplates()}else toast(r.error?.message,'error');
+}
+async function delTemplate(id){if(!confirm('确认删除？'))return;const r=await api('DELETE','/templates/'+id);if(r.ok){toast('已删除');renderTemplates()}}
+
+// ============ Users ============
+async function renderUsers(){
+  setContent(`<div class="toolbar"><input id="usrSearch" placeholder="搜索用户名..." oninput="loadUsers()"></div>
+    <div class="stat-grid" id="usrStats"></div>
+    <div id="usrTable"><div class="loading"><div class="spinner"></div>加载中...</div></div>`);
+  await loadUsers();
+}
+async function loadUsers(){
+  const kw=document.getElementById('usrSearch')?.value;
+  const r=await api('GET','/users'+(kw?'?keyword='+encodeURIComponent(kw):''));
+  if(!r.ok) return setTable('usrTable','<div class="empty">加载失败</div>');
+  const list=r.data||[];
+  if(!list.length) return setTable('usrTable','<div class="empty">暂无用户</div>');
+  document.getElementById('usrStats').innerHTML=`<div class="stat-card"><div class="num">${list.length}</div><div class="label">总用户</div></div>`;
+  setTable('usrTable',`<table><tr><th>姓名</th><th>角色</th><th>状态</th><th>创建时间</th><th>操作</th></tr>
+    ${list.map(u=>`<tr><td><strong>${esc(u.name)}</strong></td><td>${esc(u.roleName)}</td><td>${badge(u.status||'启用')}</td><td>${esc((u.createdAt||'').slice(0,10))}</td>
+    <td><button class="btn btn-sm" onclick="showEditUserRole('${u.openId}','${u.name}','${u.role}')">改角色</button>
+    <button class="btn btn-sm ${u.status==='禁用'?'btn-success':'btn-danger'}" onclick="toggleUserStatus('${u.openId}','${u.status||'启用'}')">${u.status==='禁用'?'启用':'禁用'}</button></td></tr>`).join('')}</table>`);
+}
+function showEditUserRole(oid,name,cur){
+  const opts=Object.entries(ROLE_NAMES).map(([k,v])=>`<option value="${k}"${k===cur?' selected':''}>${v}</option>`).join('');
+  openModal(`<h3>修改用户角色</h3><p style="margin-bottom:12px;font-size:14px">用户：<strong>${esc(name)}</strong></p>
+    <div class="form-group"><label>系统角色</label><select id="eur-role">${opts}</select></div>
+    <div class="form-actions"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="updateUserRole('${oid}')">保存</button></div>`);
+}
+async function updateUserRole(oid){
+  const r=await api('PUT','/users/'+oid+'/role',{role:document.getElementById('eur-role').value});
+  if(r.ok){toast('角色已更新');closeModal();loadUsers()}else toast(r.error?.message,'error');
+}
+async function toggleUserStatus(oid,cur){
+  const s=cur==='禁用'?'启用':'禁用';
+  const r=await api('PUT','/users/'+oid+'/status',{status:s});
+  if(r.ok){toast('用户已'+s);loadUsers()}else toast(r.error?.message,'error');
+}
+
+// ============ Roles ============
+async function renderRoles(){
+  setContent(`<div class="toolbar"><button class="btn btn-primary btn-sm" onclick="showNewRole()">+ 新建角色</button></div>
+  <div class="card"><div class="card-header"><h3>系统角色列表</h3></div><div class="card-body"><table><tr><th>角色名称</th><th>编码</th></tr>
+    ${Object.entries(ROLE_NAMES).map(([k,v])=>`<tr><td><strong>${esc(v)}</strong></td><td><code>${esc(k)}</code></td></tr>`).join('')}
+  </table></div></div>
+  <div id="roleCustom"><div class="loading"><div class="spinner"></div>加载自定义角色...</div></div>`);
+  const r=await api('GET','/roles');
+  if(r.ok&&r.data?.length){
+    setTable('roleCustom',`<div class="card"><div class="card-header"><h3>自定义角色</h3></div><div class="card-body">
+    <table><tr><th>角色名称</th><th>编码</th><th>数据范围</th><th>说明</th><th>操作</th></tr>
+    ${r.data.map(t=>`<tr><td><strong>${esc(t.name)}</strong></td><td>${esc(t.code)}</td><td>${badge(t.dataScope)}</td><td>${esc(t.description)}</td><td><button class="btn btn-sm btn-danger" onclick="delRole('${t.id}')">删除</button></td></tr>`).join('')}
+    </table></div></div>`);
+  }else setTable('roleCustom','');
+}
+function showNewRole(){
+  openModal(`<h3>新建自定义角色</h3><div class="form-row">
+    <div class="form-group"><label>角色名称 *</label><input id="fr-name"></div>
+    <div class="form-group"><label>角色编码 *</label><input id="fr-code" placeholder="ROLE_xxx"></div></div>
+    <div class="form-row">
+    <div class="form-group"><label>数据范围</label><select id="fr-scope"><option>全部数据</option><option>部门数据</option><option>个人数据</option><option>自定义范围</option></select></div></div>
+    <div class="form-group full"><label>描述</label><textarea id="fr-desc"></textarea></div>
+    <div class="form-actions"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="createRole()">创建</button></div>`);
+}
+async function createRole(){
+  const r=await api('POST','/roles',{name:g('fr-name'),code:g('fr-code'),dataScope:g('fr-scope'),description:g('fr-desc'),permissions:[]});
+  if(r.ok){toast('创建成功');closeModal();renderRoles()}else toast(r.error?.message,'error');
+}
+async function delRole(id){if(!confirm('确认删除？'))return;const r=await api('DELETE','/roles/'+id);if(r.ok){toast('已删除');renderRoles()}}
+
+// ============ Helpers ============
+function setContent(html){document.getElementById('pageContent').innerHTML=html}
+function setTable(id,html){const el=document.getElementById(id);if(el)el.innerHTML=html}
+
+// ============ Init ============
+initApp();
+</script>
+</body>
+</html>
